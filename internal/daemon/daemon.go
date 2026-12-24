@@ -66,7 +66,7 @@ func (d *Daemon) RunOnce(ctx context.Context) error {
 
 	start := time.Now()
 	defer func() {
-		duration := time.Now().Sub(start)
+		duration := time.Since(start)
 		if duration > (d.config.ExecutionTimeout / 2.0) {
 			d.logger.Warn("Execution took more than 50% of the timeout", zap.Duration("duration", duration))
 		}
@@ -92,7 +92,7 @@ func (d *Daemon) RunOnce(ctx context.Context) error {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second*15)
 		defer cancel()
 
-		tx.Rollback(ctx)
+		_ = tx.Rollback(ctx)
 	}()
 
 	for _, entitlement := range activeEntitlements {
